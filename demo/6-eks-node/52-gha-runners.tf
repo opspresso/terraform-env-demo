@@ -19,6 +19,10 @@ resource "kubernetes_manifest" "gha_runners_node_class" {
     spec = merge(local.node_class_spec, {
       networkPolicy    = "DefaultAllow"
       ephemeralStorage = { size = "${var.gha_runner_ephemeral_storage_gib}Gi", iops = 3000, throughput = 125 }
+      # The Agent Forge kind check starts Sandbox Pods with `hostUsers: false` inside the dind sidecar. Bottlerocket
+      # ships user.max_user_namespaces=0, which stops those Pods from starting. 128 is above any runner node's Pod
+      # count. The runner Pods are already privileged, so this grants them nothing new.
+      advancedCompute = { kernel = { sysctl = { "user.max_user_namespaces" = 128 } } }
     })
   }
 }
