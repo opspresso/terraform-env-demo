@@ -23,6 +23,10 @@ locals {
 
   # 이 클러스터의 addon. opspresso 서비스 전용 association은 terraform-env-opsp demo/7-eks-shared가 관리합니다.
   demo_targets = {
+    "eks-authenticator-logs" = {
+      namespace       = "addon-alloy"
+      service_account = "eks-authenticator-logs"
+    }
     # Atlantis (argocd-env-addons charts/atlantis) runs Terraform for the terraform-* repositories.
     "atlantis" = {
       namespace       = "addon-atlantis"
