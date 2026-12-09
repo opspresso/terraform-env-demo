@@ -1,0 +1,10 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "logs:FilterLogEvents",
+      "Resource": "arn:aws:logs:ap-northeast-2:396608815058:log-group:/aws/eks/eks-demo/cluster:*"
+    }
+  ]
+}

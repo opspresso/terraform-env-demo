@@ -14,6 +14,7 @@ AWS 데모 환경의 공통 인프라(VPC, ALB, EKS, 기본 노드, addon 공통
 
 EKS 적용 순서: `2-vpc` → `3-alb`·`4-role` → `5-eks` → `6-eks-node`.
 eks-demo는 비용이 우선이다. EKS control plane 로그는 `authenticator`만 CloudWatch에 30일 보관한다(`api`·`audit` 수집 비용이 월 약 $80이었다).
+`addon-alloy/eks-authenticator-logs`는 이 로그 그룹만 읽어 Loki에 보낸다. Pod Identity 역할은 `4-role`, association은 `5-eks`가 관리한다.
 opspresso 전용 리소스는 [terraform-env-opsp](https://github.com/opspresso/terraform-env-opsp)가 관리합니다. 서비스 Pod Identity 역할과 association, 전용 NodePool(Workspace, rovr sandbox, Agent Runway amd64 build, Agent PostgreSQL), `opspresso.com` 메일, 보관용 k3s 코드가 여기에 해당합니다.
 
 NodePool은 NodeClass·taint·구매 방식(on-demand·Spot)·architecture가 다르거나 다른 저장소가 pool 이름을 쓸 때만 나눈다. instance 크기와 노드 수는 나눌 이유가 아니다.
