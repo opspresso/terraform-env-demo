@@ -62,8 +62,8 @@ EFS CSI driver(`5-eks`의 EKS addon `aws-efs-csi-driver`)의 node DaemonSet은 �
 kubelet은 자기 노드의 taint를 바꿀 수 없지만 이 token으로는 바꿀 수 있다. 그래서 노드 root를 얻을 수 있거나 신뢰하지 않는 코드를 실행하는 pool에서는
 이 DaemonSet을 실행하지 않는다: `gha-runners`(privileged ARC runner), terraform-env-opsp의 `ci-docker`(agent* CI의 privileged dind)와
 Agent Forge Sandbox pool(taint `agent-forge/workspace`: `workspaces`, `ci-sandboxes`). 이 pool들은 EFS를 쓰지 않는다.
-addon 설정에는 node affinity가 없으므로 DaemonSet은 `30-eks.tf`에 적은 taint만 허용한다(`core-2c`, `general-amd64`, Agent Runway build pool,
-EFS volume `rovr-sandbox-cache`를 쓰는 `rovr-sandboxes`). taint가 있는 새 NodePool에서 EFS가 필요하면 그 taint를 이 목록에 추가한다.
+addon 설정에는 node affinity가 없으므로 DaemonSet은 `30-eks.tf`에 적은 taint만 key·value·effect까지 같을 때 허용한다(`core-2c`, `general-amd64`,
+Agent Runway build pool, EFS volume `rovr-sandbox-cache`를 쓰는 `rovr-sandboxes`). taint가 있는 새 NodePool에서 EFS가 필요하면 그 taint를 이 목록에 추가한다.
 
 `5-eks`의 `workspace_*` output은 `gha-runners` NodeClass와 terraform-env-opsp가 쓴다.
 기존 default NodeClass, PVC, ECR은 변경하지 않는다.

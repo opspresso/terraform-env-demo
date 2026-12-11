@@ -49,14 +49,17 @@ module "eks" {
       # taints. So it must not run where code can gain node root or runs untrusted: gha-runners (privileged ARC runners),
       # ci-docker (privileged dind of agent* CI) and the Agent Forge Sandbox pools (taint agent-forge/workspace:
       # workspaces, ci-sandboxes). None of them mounts EFS. The addon has no node affinity, so the DaemonSet tolerates
-      # only the taints listed here instead of every taint; a new tainted NodePool gets no EFS node until it is added.
+      # only the exact taints listed here (key, value and effect) instead of every taint; a new tainted NodePool gets
+      # no EFS node until its taint is added.
       configuration_values = jsonencode({
         node = {
           tolerations = [
-            { key = "opspresso.com/tier", operator = "Exists" },                # core-2c
-            { key = "agentops.clush.net/arch", operator = "Exists" },           # general-amd64
-            { key = "agentops.clush.net/delivery-build", operator = "Exists" }, # delivery-amd64, delivery-arm64
-            { key = "rovr.dev/sandbox", operator = "Exists" },                  # rovr-sandboxes: rovr-sandbox-cache is EFS
+            for taint in [
+              ["opspresso.com/tier", "core"],                # core-2c
+              ["agentops.clush.net/arch", "amd64"],          # general-amd64
+              ["agentops.clush.net/delivery-build", "true"], # delivery-amd64, delivery-arm64
+              ["rovr.dev/sandbox", "true"],                  # rovr-sandboxes: rovr-sandbox-cache is EFS
+            ] : { key = taint[0], operator = "Equal", value = taint[1], effect = "NoSchedule" }
           ]
         }
       })
