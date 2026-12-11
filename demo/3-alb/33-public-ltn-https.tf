@@ -42,6 +42,31 @@ resource "aws_lb_listener_rule" "public_https--argocd" {
   }
 }
 
+# The internal host names (internal ALB, 43-internal-ltn-http.tf) resolve only inside the VPC, but the default action
+# above forwards any Host to the same ingress gateway listener. Refuse them here, so that an internet client cannot
+# reach an internal route by sending its Host header. No other rule matches these names, so the priority only has to
+# be free.
+resource "aws_lb_listener_rule" "public_https--internal-hosts" {
+  listener_arn = aws_lb_listener.public_https.arn
+  priority     = 2
+
+  condition {
+    host_header {
+      values = [for name in ["demo-in", "demo-in-a", "demo-in-b"] : format("*.%s.%s", name, var.root_domain)]
+    }
+  }
+
+  action {
+    type = "fixed-response"
+
+    fixed_response {
+      content_type = "text/plain"
+      message_body = "Not Found"
+      status_code  = "404"
+    }
+  }
+}
+
 resource "aws_lb_listener_rule" "public_https--workflows" {
   listener_arn = aws_lb_listener.public_https.arn
   priority     = 3
