@@ -45,6 +45,21 @@ module "eks" {
     aws-efs-csi-driver = {
       addon_version               = "v3.5.3-eksbuild.1"
       resolve_conflicts_on_create = "OVERWRITE"
+      # The node DaemonSet's token may patch every Node, taints and labels included; a kubelet may not change its own
+      # taints. So it must not run where code can gain node root or runs untrusted: gha-runners (privileged ARC runners),
+      # ci-docker (privileged dind of agent* CI) and the Agent Forge Sandbox pools (taint agent-forge/workspace:
+      # workspaces, ci-sandboxes). None of them mounts EFS. The addon has no node affinity, so the DaemonSet tolerates
+      # only the taints listed here instead of every taint; a new tainted NodePool gets no EFS node until it is added.
+      configuration_values = jsonencode({
+        node = {
+          tolerations = [
+            { key = "opspresso.com/tier", operator = "Exists" },                # core-2c
+            { key = "agentops.clush.net/arch", operator = "Exists" },           # general-amd64
+            { key = "agentops.clush.net/delivery-build", operator = "Exists" }, # delivery-amd64, delivery-arm64
+            { key = "rovr.dev/sandbox", operator = "Exists" },                  # rovr-sandboxes: rovr-sandbox-cache is EFS
+          ]
+        }
+      })
     }
   }
 
