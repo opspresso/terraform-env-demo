@@ -45,10 +45,12 @@ module "eks" {
     aws-efs-csi-driver = {
       addon_version               = "v3.5.3-eksbuild.1"
       resolve_conflicts_on_create = "OVERWRITE"
-      # The node DaemonSet's token may patch every Node, taints and labels included; a kubelet may not change its own
-      # taints. So it must not run where code can gain node root or runs untrusted: gha-runners (privileged ARC runners),
+      # The node DaemonSet's RBAC may patch every Node, taints and labels included; a kubelet may not change its own
+      # taints. Admission policy efs-csi-node-own-node (argocd-env-addons charts/cluster-admission-policies) limits the
+      # token to removing efs.csi.aws.com/agent-not-ready from the Node its Pod runs on, and denies every other change.
+      # It still must not run where code can gain node root or runs untrusted: gha-runners (privileged ARC runners),
       # ci-docker (privileged dind of agent* CI) and the Agent Forge Sandbox pools (taint agent-forge/workspace:
-      # workspaces, ci-sandboxes). None of them mounts EFS. The addon has no node affinity, so the DaemonSet tolerates
+      # workspaces, ci-sandboxes). None of them mounts EFS. This configuration sets no node.nodeSelector, so the DaemonSet tolerates
       # only the exact taints listed here (key, value and effect) instead of every taint; a new tainted NodePool gets
       # no EFS node until its taint is added.
       configuration_values = jsonencode({
