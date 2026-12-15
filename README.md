@@ -4,6 +4,8 @@ AWS 데모 환경의 공통 인프라(VPC, ALB, EKS, 기본 노드, addon 공통
 
 > **2026-12-15 삭제:** 비용 때문에 EKS `eks-demo`와 VPC·ALB를 destroy했습니다(`6-eks-node` → `5-eks` → `3-alb` → `2-vpc`). AgentOps는 Clush axleon 설치(`agentops.devcdp.clush.net`)로 대체했습니다.
 > 이 네 root의 코드는 다시 만들 때 쓰는 보관용입니다. 현재 AWS에는 `4-role`의 IAM 리소스만 남아 있습니다. 아래 설명은 삭제 전 구성입니다.
+>
+> 다시 만들기 전에 `3-alb`·`5-eks`가 만드는 metadata secret `/k8s/common/<name>/<key>`를 확인합니다. destroy한 secret은 30일 동안 삭제 대기 상태이고, 그동안 같은 이름으로 만들 수 없습니다. 대기 중인 secret은 `aws secretsmanager delete-secret --secret-id <이름> --force-delete-without-recovery`로 즉시 지운 뒤 적용합니다.
 
 ## 구성
 
