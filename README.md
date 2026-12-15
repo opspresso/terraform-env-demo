@@ -2,15 +2,18 @@
 
 AWS 데모 환경의 공통 인프라(VPC, ALB, EKS, 기본 노드, addon 공통 IAM)를 관리합니다. `demo/`의 각 디렉터리를 따로 적용합니다.
 
+> **2026-12-15 삭제:** 비용 때문에 EKS `eks-demo`와 VPC·ALB를 destroy했습니다(`6-eks-node` → `5-eks` → `3-alb` → `2-vpc`). AgentOps는 Clush axleon 설치(`agentops.devcdp.clush.net`)로 대체했습니다.
+> 이 네 root의 코드는 다시 만들 때 쓰는 보관용입니다. 현재 AWS에는 `4-role`의 IAM 리소스만 남아 있습니다. 아래 설명은 삭제 전 구성입니다.
+
 ## 구성
 
 | 디렉터리 | 용도 |
 | --- | --- |
-| [2-vpc](demo/2-vpc/) | VPC와 subnet |
-| [3-alb](demo/3-alb/) | public/internal ALB와 DNS |
+| [2-vpc](demo/2-vpc/) | VPC와 subnet (삭제됨, 보관용 코드) |
+| [3-alb](demo/3-alb/) | public/internal ALB와 DNS (삭제됨, 보관용 코드) |
 | [4-role](demo/4-role/) | addon 공통 Pod Identity 역할(external-dns, external-secrets, atlantis, ACK)과 GitHub Actions OIDC provider |
-| [5-eks](demo/5-eks/) | EKS Auto Mode 클러스터 |
-| [6-eks-node](demo/6-eks-node/) | NodePool: Spot `general`(arm64)·`general-amd64`, on-demand 중요 서비스 `core-2c`, GitHub Actions `gha-runners` |
+| [5-eks](demo/5-eks/) | EKS Auto Mode 클러스터 (삭제됨, 보관용 코드) |
+| [6-eks-node](demo/6-eks-node/) | NodePool: Spot `general`(arm64)·`general-amd64`, on-demand 중요 서비스 `core-2c`, GitHub Actions `gha-runners` (삭제됨, 보관용 코드) |
 
 EKS 적용 순서: `2-vpc` → `3-alb`·`4-role` → `5-eks` → `6-eks-node`.
 eks-demo는 비용이 우선이다. EKS control plane 로그는 `authenticator`만 CloudWatch에 30일 보관한다(`api`·`audit` 수집 비용이 월 약 $80이었다).
