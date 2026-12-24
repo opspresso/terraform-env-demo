@@ -3,7 +3,7 @@
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "21.29.0"
+  version = "21.31.0"
 
   name = var.name
 
@@ -43,7 +43,7 @@ module "eks" {
   addons = {
     # Auto Mode에는 EBS 드라이버만 내장되어 있습니다. EFS는 정적 PV로만 쓰므로 컨트롤러에 AWS 권한을 주지 않습니다.
     aws-efs-csi-driver = {
-      addon_version               = "v3.5.3-eksbuild.1"
+      addon_version               = "v4.0.1-eksbuild.1"
       resolve_conflicts_on_create = "OVERWRITE"
       # The node DaemonSet's RBAC may patch every Node, taints and labels included; a kubelet may not change its own
       # taints. Admission policy efs-csi-node-own-node (argocd-env-addons charts/cluster-admission-policies) limits the

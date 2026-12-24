@@ -16,6 +16,7 @@ AWS 데모 환경의 공통 인프라(VPC, ALB, EKS, 기본 노드, addon 공통
 | [4-role](demo/4-role/) | addon 공통 Pod Identity 역할(external-dns, external-secrets, atlantis, ACK)과 GitHub Actions OIDC provider |
 | [5-eks](demo/5-eks/) | EKS Auto Mode 클러스터 (삭제됨, 보관용 코드) |
 | [6-eks-node](demo/6-eks-node/) | NodePool: Spot `general`(arm64)·`general-amd64`, on-demand 중요 서비스 `core-2c`, GitHub Actions `gha-runners` (삭제됨, 보관용 코드) |
+| [aws-vm-apps](demo/aws-vm-apps/) | Packer AMI로 배포하는 사내 EC2 앱(앱별 internal ALB·ASG). 다른 root와 독립적이며 입력값은 [README](demo/aws-vm-apps/README.md)의 예시 tfvars로 넘김 |
 
 EKS 적용 순서: `2-vpc` → `3-alb`·`4-role` → `5-eks` → `6-eks-node`.
 eks-demo는 비용이 우선이다. EKS control plane 로그는 `authenticator`만 CloudWatch에 30일 보관한다(`api`·`audit` 수집 비용이 월 약 $80이었다).
@@ -96,7 +97,7 @@ Terraform apply와 실제 장애 주입은 별도 승인 뒤 진행한다.
 
 ### 코드
 
-- `required_version`과 provider `version`은 정확한 버전으로 고정합니다(예: `"1.17.1"`, `"6.71.0"`). 범위 지정은 쓰지 않습니다.
+- `required_version`과 provider `version`은 정확한 버전으로 고정합니다(예: `"1.17.3"`, `"6.75.0"`). 범위 지정은 쓰지 않습니다.
 - S3 backend는 `encrypt = true`와 `use_lockfile = true`를 씁니다.
 - AWS provider는 `default_tags { tags = local.tags }`로 태그를 붙이고, `local.tags`는 `03-locals.tf`에 둡니다.
 - `variable`에는 `description`과 `type`을 씁니다.
@@ -126,7 +127,7 @@ IAM 정책 문서는 `.tf`에 쓰지 않고 각 root의 `policies/` 아래 JSON 
 
 ## 준비
 
-Terraform `1.17.1`, AWS CLI, `jq`, `git`이 필요합니다.
+Terraform `1.17.3`, AWS CLI, `jq`, `git`이 필요합니다.
 
 새 backend를 만들 때 저장소 루트에서 실행합니다. AWS profile의 리전은 `ap-northeast-2`로 설정합니다.
 

@@ -1,4 +1,12 @@
 locals {
+  region = "ap-northeast-2"
+
+  tags = merge(var.tags, {
+    Service     = var.service_name
+    Environment = var.environment
+    ManagedBy   = "terraform"
+  })
+
   name_prefix = "${var.service_name}-${var.environment}"
 
   # 앱별 값에 기본값을 채운 최종 설정

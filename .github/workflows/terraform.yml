@@ -38,6 +38,7 @@ jobs:
           - demo/4-role
           - demo/5-eks
           - demo/6-eks-node
+          - demo/aws-vm-apps
     defaults:
       run:
         working-directory: ${{ matrix.directory }}
@@ -47,7 +48,7 @@ jobs:
           persist-credentials: false
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: '1.17.1'
+          terraform_version: '1.17.3'
       - run: terraform fmt -check
       - run: terraform init -backend=false -input=false
       - run: terraform validate
