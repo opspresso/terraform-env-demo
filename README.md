@@ -96,7 +96,7 @@ Terraform apply와 실제 장애 주입은 별도 승인 뒤 진행한다.
 
 ### 코드
 
-- `required_version`과 provider `version`은 정확한 버전으로 고정합니다(예: `"1.17.1"`, `"6.71.0"`). 범위 지정은 쓰지 않습니다.
+- `required_version`과 provider `version`은 정확한 버전으로 고정합니다(예: `"1.17.3"`, `"6.75.0"`). 범위 지정은 쓰지 않습니다.
 - S3 backend는 `encrypt = true`와 `use_lockfile = true`를 씁니다.
 - AWS provider는 `default_tags { tags = local.tags }`로 태그를 붙이고, `local.tags`는 `03-locals.tf`에 둡니다.
 - `variable`에는 `description`과 `type`을 씁니다.
@@ -126,7 +126,7 @@ IAM 정책 문서는 `.tf`에 쓰지 않고 각 root의 `policies/` 아래 JSON 
 
 ## 준비
 
-Terraform `1.17.1`, AWS CLI, `jq`, `git`이 필요합니다.
+Terraform `1.17.3`, AWS CLI, `jq`, `git`이 필요합니다.
 
 새 backend를 만들 때 저장소 루트에서 실행합니다. AWS profile의 리전은 `ap-northeast-2`로 설정합니다.
 

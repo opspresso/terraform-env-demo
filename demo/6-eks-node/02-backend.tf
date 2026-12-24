@@ -1,5 +1,5 @@
 terraform {
-  required_version = "1.17.1"
+  required_version = "1.17.3"
 
   backend "s3" {
     region       = "ap-northeast-2"
@@ -12,7 +12,7 @@ terraform {
   required_providers {
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = "3.4.0"
+      version = "3.6.0"
     }
   }
 }
