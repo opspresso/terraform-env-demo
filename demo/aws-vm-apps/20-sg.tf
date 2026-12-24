@@ -32,10 +32,6 @@ locals {
   ]...)
 }
 
-################################################################################
-# ALB SG
-################################################################################
-
 resource "aws_security_group" "alb" {
   for_each = local.apps
 
@@ -92,10 +88,6 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_instance" {
   to_port                      = each.value.app_port
   referenced_security_group_id = aws_security_group.instance[each.key].id
 }
-
-################################################################################
-# Instance SG
-################################################################################
 
 resource "aws_security_group" "instance" {
   for_each = local.apps

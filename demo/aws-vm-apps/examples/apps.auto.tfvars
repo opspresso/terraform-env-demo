@@ -3,7 +3,6 @@
 
 service_name = "platform"
 environment  = "prd"
-aws_region   = "ap-northeast-2"
 
 tags = {
   Owner = "sre"
@@ -15,7 +14,7 @@ alb_subnet_ids      = ["subnet-0aaa1111", "subnet-0bbb2222", "subnet-0ccc3333"]
 instance_subnet_ids = ["subnet-0aaa1111", "subnet-0bbb2222", "subnet-0ccc3333"]
 
 # --- 앱 기본값 ---
-default_allowed_cidr_blocks = ["10.0.0.0/8"] # 사내망 / VPN
+default_allowed_cidr_blocks = ["10.0.0.0/8"]                                                 # 사내망 / VPN
 default_certificate_arn     = "arn:aws:acm:ap-northeast-2:111122223333:certificate/xxxxxxxx" # *.internal.example.com
 route53_zone_id             = "Z0123456789ABCDEFGHIJ"
 base_domain                 = "internal.example.com"
@@ -43,7 +42,7 @@ apps = {
     app_port                   = 3000
     health_check_path          = "/healthz"
     instance_type              = "t3.small"
-    allowed_cidr_blocks        = ["10.10.0.0/16"]                # 사무실 대역만
+    allowed_cidr_blocks        = ["10.10.0.0/16"] # 사무실 대역만
     allowed_security_group_ids = ["sg-0bastion0000000000"]
     certificate_arn            = "arn:aws:acm:ap-northeast-2:111122223333:certificate/yyyyyyyy"
     dns_name                   = "admin.corp.example.com"

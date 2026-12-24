@@ -1,3 +1,5 @@
+data "aws_partition" "current" {}
+
 # iam_instance_profile_name 을 지정하지 않은 앱은 앱별 role / instance profile 을 생성
 # 기본 정책: SSM Session Manager 접속 + CloudWatch Agent
 
@@ -25,22 +27,11 @@ locals {
   }
 }
 
-data "aws_iam_policy_document" "ec2_assume_role" {
-  statement {
-    actions = ["sts:AssumeRole"]
-
-    principals {
-      type        = "Service"
-      identifiers = ["ec2.amazonaws.com"]
-    }
-  }
-}
-
 resource "aws_iam_role" "app" {
   for_each = local.apps_create_iam
 
   name               = "${each.value.name}-ec2"
-  assume_role_policy = data.aws_iam_policy_document.ec2_assume_role.json
+  assume_role_policy = file("${path.module}/policies/trust/ec2.json")
 
   tags = { App = each.key }
 }

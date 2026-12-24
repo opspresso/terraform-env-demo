@@ -38,6 +38,7 @@ jobs:
           - demo/4-role
           - demo/5-eks
           - demo/6-eks-node
+          - demo/aws-vm-apps
     defaults:
       run:
         working-directory: ${{ matrix.directory }}

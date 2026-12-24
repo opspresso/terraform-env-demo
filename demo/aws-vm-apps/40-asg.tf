@@ -1,9 +1,5 @@
-################################################################################
-# Launch Template
 # AMI 가 바뀌면 새 버전이 만들어지고, ASG 가 latest_version 을 참조하므로
 # instance_refresh 가 자동으로 rolling 교체를 시작한다.
-################################################################################
-
 resource "aws_launch_template" "app" {
   for_each = local.apps
 
@@ -76,10 +72,6 @@ resource "aws_launch_template" "app" {
   }
 }
 
-################################################################################
-# Auto Scaling Group
-################################################################################
-
 resource "aws_autoscaling_group" "app" {
   for_each = local.apps
 
@@ -146,10 +138,6 @@ resource "aws_autoscaling_group" "app" {
     }
   }
 }
-
-################################################################################
-# 오토스케일링 (CPU target tracking, 선택)
-################################################################################
 
 resource "aws_autoscaling_policy" "cpu" {
   for_each = local.apps_scaling

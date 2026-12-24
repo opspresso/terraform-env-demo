@@ -1,6 +1,6 @@
 # aws-vm-apps
 
-하나의 TFE workspace 에서 **N 개의 사내(internal) 앱**을 EC2 기반으로 배포하는 Terraform 코드입니다.
+하나의 Terraform state 에서 **N 개의 사내(internal) 앱**을 EC2 기반으로 배포하는 Terraform 코드입니다.
 앱마다 internal ALB, Security Group, Target Group, Launch Template, Auto Scaling Group 이 따로 만들어지고, VPC 와 subnet 은 모든 앱이 공유합니다.
 
 새 버전은 Packer 로 만든 AMI 로 배포합니다. 앱별 **버전(tag)** 이나 **AMI ID** 만 바꾸면 ASG instance refresh 가 rolling 교체를 수행합니다.
@@ -46,17 +46,18 @@
 
 ```
 .
-├── versions.tf          # Terraform / provider 버전, TFE cloud 블록
-├── providers.tf         # AWS provider, default_tags
-├── variables.tf         # 공유 변수, apps(map), app_versions(map)
-├── locals.tf            # 기본값 적용, AMI 결정 로직
-├── ami.tf               # Packer AMI 조회 (tag 또는 name)
-├── iam.tf               # 인스턴스 role / profile
-├── security_groups.tf   # ALB SG, Instance SG, rule 단위 리소스
-├── alb.tf               # ALB, Target Group, Listener
-├── asg.tf               # Launch Template, ASG, 오토스케일링 정책
-├── route53.tf           # private zone alias record
-├── outputs.tf
+├── .terraform-version
+├── 00-variables.tf      # 공유 변수, apps(map), app_versions(map)
+├── 02-backend.tf        # Terraform / provider 버전, S3 backend, AWS provider
+├── 03-locals.tf         # 리전, 공통 태그, 기본값 적용, AMI 결정 로직
+├── 10-ami.tf            # Packer AMI 조회 (tag 또는 name)
+├── 15-iam.tf            # 인스턴스 role / profile
+├── 20-sg.tf             # ALB SG, Instance SG, rule 단위 리소스
+├── 30-alb.tf            # ALB, Target Group, Listener
+├── 40-asg.tf            # Launch Template, ASG, 오토스케일링 정책
+├── 80-r53.tf            # private zone alias record
+├── 99-outputs.tf
+├── policies/trust/ec2.json  # 인스턴스 role 의 신뢰 정책
 ├── examples/
 │   ├── apps.auto.tfvars           # 구조 설정 예시 (사람이 PR 로 관리)
 │   └── versions.auto.tfvars.json  # 배포 버전 예시 (CI 가 갱신)
@@ -71,7 +72,6 @@
 
 | 변수 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
-| `aws_region` | string | `ap-northeast-2` | |
 | `service_name` | string | (필수) | 이름 prefix |
 | `environment` | string | (필수) | dev / stg / prd |
 | `tags` | map(string) | `{}` | 공통 태그 |
@@ -147,7 +147,9 @@ terraform init
 terraform plan
 ```
 
-TFE workspace 와 연결하려면 `versions.tf` 의 `cloud` 블록 주석을 풀고 값을 맞추세요. AWS 인증은 workspace 의 dynamic credentials(OIDC) 사용을 권장합니다.
+state 는 `02-backend.tf` 의 S3 backend 에 저장합니다. 리전은 `03-locals.tf` 의 `local.region` 입니다. 바꿀 때는 새 state 로 시작하세요.
+
+TFE workspace 에서 실행하려면 `02-backend.tf` 의 `backend "s3"` 블록을 `cloud` 블록으로 바꾸세요. 두 블록은 함께 쓸 수 없습니다. AWS 인증은 workspace 의 dynamic credentials(OIDC) 사용을 권장합니다. 아래의 CI 배포 절차와 운영 시 주의점에서 TFE 를 언급한 항목은 이 구성을 전제로 합니다.
 
 ### 앱 추가
 
@@ -196,5 +198,4 @@ apply 이후에는 다음 순서로 교체가 진행됩니다.
 
 ## 요구 사항
 
-- Terraform >= 1.5 (`optional()` 기본값 사용)
-- AWS provider >= 5.40 (instance refresh `max_healthy_percentage`, `auto_rollback`)
+- Terraform `1.17.3`, AWS provider `6.75.0` (`02-backend.tf` 에 고정)

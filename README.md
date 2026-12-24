@@ -16,6 +16,7 @@ AWS 데모 환경의 공통 인프라(VPC, ALB, EKS, 기본 노드, addon 공통
 | [4-role](demo/4-role/) | addon 공통 Pod Identity 역할(external-dns, external-secrets, atlantis, ACK)과 GitHub Actions OIDC provider |
 | [5-eks](demo/5-eks/) | EKS Auto Mode 클러스터 (삭제됨, 보관용 코드) |
 | [6-eks-node](demo/6-eks-node/) | NodePool: Spot `general`(arm64)·`general-amd64`, on-demand 중요 서비스 `core-2c`, GitHub Actions `gha-runners` (삭제됨, 보관용 코드) |
+| [aws-vm-apps](demo/aws-vm-apps/) | Packer AMI로 배포하는 사내 EC2 앱(앱별 internal ALB·ASG). 다른 root와 독립적이며 입력값은 [README](demo/aws-vm-apps/README.md)의 예시 tfvars로 넘김 |
 
 EKS 적용 순서: `2-vpc` → `3-alb`·`4-role` → `5-eks` → `6-eks-node`.
 eks-demo는 비용이 우선이다. EKS control plane 로그는 `authenticator`만 CloudWatch에 30일 보관한다(`api`·`audit` 수집 비용이 월 약 $80이었다).
